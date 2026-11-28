@@ -6,11 +6,17 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   qemu-aarch64-boot:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
+      - name: Check out PocketVM
+        uses: actions/checkout@v4
+
       - name: Install build and emulation dependencies
         run: |
           sudo apt-get update
