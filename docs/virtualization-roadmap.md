@@ -62,6 +62,16 @@ The same reference reports substantial trade-offs: its device-specific guest RAM
 5. **iOS adapter:** add a separate Swift/Objective-C++ bridge around the same minimal QEMU core. Use the interpreter/JIT-less path as the baseline; do not assume Hypervisor.framework or runtime code generation is available. Validate the native build through EAS/cloud macOS runners and real iPhone testing.
 6. **Image store:** the UI now keeps one installer ISO reference separate from one writable-disk reference per VM, copies each into app-private storage, and cleans up replaced/removed files after saving the new profile state. A reusable cross-VM media library, multiple drives, disk creation/resize, and snapshots remain future work.
 
+## Linux-hosted AArch64 guest smoke test (added 2026-11-28)
+
+PocketVM now has a reproducible CI proof-of-boot harness in `.github/workflows/qemu-aarch64-smoke.yml` and `scripts/ci/qemu-aarch64-smoke.sh`.
+
+The workflow pins Buildroot **2026.08.2**, selects its maintained `qemu_aarch64_virt_defconfig`, builds the ARM64 kernel and ext4 root filesystem, and launches them with `qemu-system-aarch64` on an Ubuntu x86_64 runner. The smoke script waits for the Buildroot serial login prompt from the QEMU `virt` machine using one Cortex-A53 vCPU, 512 MiB RAM, a PL011 serial console, and a virtio block device.
+
+This is a useful first integration gate: it exercises a real AArch64 Linux kernel and root filesystem under QEMU system emulation, including the serial and virtio-disk path. It is **not** an iOS build, does not test TCTI, does not establish mobile performance, and does not connect QEMU to the Expo app. The first GitHub Actions result is still pending; do not treat the harness as passed until its run is green.
+
+The Buildroot reference command and expected login prompt are documented in the upstream [AArch64 QEMU board README](https://github.com/buildroot/buildroot/blob/master/board/qemu/aarch64-virt/readme.txt). The selected Buildroot release is listed as stable on the [official downloads page](https://buildroot.org/download.html).
+
 ## First guest target
 
 Start with a small AArch64 Linux image on QEMU's generic virt machine, using one vCPU, conservative RAM, a serial console, and virtio storage. Avoid a full graphical desktop initially. The first acceptance test should be: create a profile, import a known ARM64 Linux kernel/rootfs and writable qcow2 disk, boot to a login prompt, send keyboard input, shut down cleanly, and boot again with persistent disk state.
@@ -75,7 +85,7 @@ Start with a small AArch64 Linux image on QEMU's generic virt machine, using one
 - [x] Route the Start action through engine capability checks and a complete AArch64 Linux prepare configuration before requesting start.
 - [x] Add a Settings media-integrity audit for missing attachments and saved-versus-actual file-size mismatches.
 - [ ] Add a reusable cross-VM media library, multiple drive slots, and virtual-disk creation/resize.
-- [ ] Build and benchmark a minimal AArch64 QEMU interpreter in a Linux/Android harness, then validate the JIT-less iOS port on a device.
+- [ ] Get the new Linux-hosted AArch64 QEMU/Buildroot boot smoke test green, then benchmark the interpreter and validate the JIT-less iOS port on a device.
 - [ ] Add serial console and lifecycle handling, then storage/network devices.
 - [ ] Investigate optional JIT separately, with an explicit compatibility matrix and no dependency on it.
 - [ ] Reassess macOS guests only for a future Mac-hosted product.
