@@ -1,0 +1,33 @@
+name: AArch64 Linux guest smoke test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  qemu-aarch64-boot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Install build and emulation dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            bc build-essential cpio file libelf-dev libncurses-dev \
+            libssl-dev qemu-system-arm rsync unzip wget
+
+      - name: Download pinned Buildroot release
+        run: |
+          wget -q https://buildroot.org/downloads/buildroot-2026.08.2.tar.xz
+          tar -xf buildroot-2026.08.2.tar.xz
+
+      - name: Build minimal AArch64 Linux guest
+        working-directory: buildroot-2026.08.2
+        run: |
+          make qemu_aarch64_virt_defconfig
+          make -j2
+
+      - name: Boot guest and verify serial login
+        run: bash scripts/ci/qemu-aarch64-smoke.sh buildroot-2026.08.2
