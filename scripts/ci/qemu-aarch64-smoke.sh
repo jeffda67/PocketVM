@@ -7,7 +7,7 @@ ROOTFS="${BUILDROOT_DIR}/output/images/rootfs.ext4"
 LOG_FILE="${RUNNER_TEMP:-/tmp}/pocketvm-qemu-aarch64.log"
 BOOT_TIMEOUT_SECONDS="${POCKETVM_QEMU_BOOT_TIMEOUT:-90}"
 
-for required in qemu-system-aarch64 timeout grep; do
+for required in qemu-system-aarch64 grep; do
   if ! command -v "$required" >/dev/null 2>&1; then
     echo "Missing required command: $required" >&2
     exit 2
