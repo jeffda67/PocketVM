@@ -1,6 +1,6 @@
 # PocketVM virtualization roadmap
 
-**Research checked:** 2026-11-26  
+**Research checked:** 2026-11-28  
 **Status:** Architecture research plus a UI-facing engine contract. PocketVM does not currently boot a guest OS.
 
 ## Executive decision
